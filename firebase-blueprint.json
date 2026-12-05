@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII profile and game progress summary for a signed-in student or teacher admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown on classroom roster.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Google profile avatar URL.",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "description": "Access role of the user.",
+          "enum": ["student", "admin"]
+        },
+        "suitcaseBestScore": {
+          "type": "number",
+          "description": "Best first-try score in Mystery Suitcase."
+        },
+        "stampsUnlocked": {
+          "type": "array",
+          "description": "Country IDs stamped in the user passport (max 6)."
+        },
+        "gamesPlayed": {
+          "type": "number",
+          "description": "Total completed game sessions."
+        },
+        "totalPoints": {
+          "type": "number",
+          "description": "Cumulative points earned across modes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "role",
+        "suitcaseBestScore",
+        "stampsUnlocked",
+        "gamesPlayed",
+        "totalPoints",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the user email address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicitly granted admin privilege record keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "GameResult": {
+      "title": "GameResult",
+      "description": "Completed Mystery Suitcase or Passport Stamp Race game session result.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["suitcase", "passport"]
+        },
+        "score": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "stamps": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "studentName",
+        "mode",
+        "score",
+        "maxScore",
+        "stamps",
+        "createdAt"
+      ]
+    },
+    "ClassroomSettings": {
+      "title": "ClassroomSettings",
+      "description": "Global teacher-controlled classroom defaults for BM hints, auto-read, and welcome note.",
+      "type": "object",
+      "properties": {
+        "defaultBmHint": {
+          "type": "boolean"
+        },
+        "defaultAutoRead": {
+          "type": "boolean"
+        },
+        "welcomeNote": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "defaultBmHint",
+        "defaultAutoRead",
+        "welcomeNote",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "CustomClue": {
+      "title": "CustomClue",
+      "description": "Teacher-authored extra clue card for one of the 6 target countries.",
+      "type": "object",
+      "properties": {
+        "countryId": {
+          "type": "string",
+          "enum": ["malaysia", "japan", "uk", "italy", "egypt", "australia"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Food", "Landmark", "Culture"]
+        },
+        "visual": {
+          "type": "string",
+          "enum": [
+            "nasi-lemak",
+            "twin-towers",
+            "sushi-chopsticks",
+            "mount-fuji",
+            "fish-chips",
+            "big-ben",
+            "pizza",
+            "leaning-tower",
+            "pyramids",
+            "camel-sphinx",
+            "kangaroo",
+            "opera-house"
+          ]
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "bmPrompt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "countryId",
+        "category",
+        "visual",
+        "itemName",
+        "prompt",
+        "bmPrompt",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "ConnectionCheck": {
+      "title": "ConnectionCheck",
+      "description": "Read-only connectivity check document.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student and teacher non-PII profiles and progress."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII (email address) restricted to owner and admin."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Teacher admin allowlist records."
+    },
+    "/gameResults/{resultId}": {
+      "schema": { "$ref": "#/entities/GameResult" },
+      "description": "Completed student and classroom game results."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClassroomSettings" },
+      "description": "Classroom configuration managed by teacher admin."
+    },
+    "/customClues/{clueId}": {
+      "schema": { "$ref": "#/entities/CustomClue" },
+      "description": "Teacher-created custom clues for Mystery Suitcase."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionCheck" },
+      "description": "Startup Firestore connection check document."
+    }
+  }
+}
