@@ -376,7 +376,11 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : 'Google Sign-In failed.';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('unauthorized-domain')) {
+        setAuthError(
+          'Domain ini belum didaftarkan di Firebase Auth. Sila tambah "project-simulasi-gema.vercel.app" di Firebase Console -> Authentication -> Settings -> Authorized domains.'
+        );
+      } else if (!msg.includes('popup-closed-by-user')) {
         setAuthError(msg);
       }
     } finally {

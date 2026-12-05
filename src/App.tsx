@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Globe, Languages, Loader2 } from 'lucide-react';
+import { AlertCircle, Globe, Languages, Loader2, X } from 'lucide-react';
 import { useFirebaseAuth } from './context/AuthContext';
 import { AdminDashboard } from './components/AdminDashboard';
 import { HomeMenu, type GameMode } from './components/HomeMenu';
 import { LoginScreen } from './components/LoginScreen';
 import { MysterySuitcase } from './components/MysterySuitcase';
 import { PassportStampRace } from './components/PassportStampRace';
-import { stopSpeaking } from './utils/audio';
+import { clearTtsError, stopSpeaking, subscribeTtsError } from './utils/audio';
 
 export default function App() {
   const { authReady, user, isAdmin, classroomSettings } = useFirebaseAuth();
@@ -14,6 +14,11 @@ export default function App() {
   const [hasInitializedRoleView, setHasInitializedRoleView] = useState(false);
   const [showBmHint, setShowBmHint] = useState(true);
   const [sfxEnabled, setSfxEnabled] = useState(true);
+  const [ttsError, setTtsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeTtsError(setTtsError);
+  }, []);
 
   useEffect(() => {
     setShowBmHint(classroomSettings.defaultBmHint);
@@ -143,6 +148,28 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {ttsError && (
+        <div
+          role="alert"
+          className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-sm text-amber-900"
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 font-medium">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Voice-over issue: {ttsError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={clearTtsError}
+              aria-label="Dismiss voice-over alert"
+              className="p-1 rounded-lg hover:bg-amber-100 text-amber-700 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Active View */}
       <div className="flex-1">

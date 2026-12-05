@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, Check, Plane } from 'lucide-react';
+import { Volume2, Check, Plane, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { CountryInfo, TextSegment } from '../data/worldData';
 import { speakText } from '../utils/audio';
@@ -18,13 +18,14 @@ export const ListenButton: React.FC<ListenButtonProps> = ({
   size = 'md',
   className = '',
 }) => {
-  const [speaking, setSpeaking] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'speaking'>('idle');
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     speakText(text, {
-      onStart: () => setSpeaking(true),
-      onEnd: () => setSpeaking(false),
+      onLoading: () => setStatus('loading'),
+      onStart: () => setStatus('speaking'),
+      onEnd: () => setStatus('idle'),
     });
   };
 
@@ -35,23 +36,36 @@ export const ListenButton: React.FC<ListenButtonProps> = ({
       ? 'px-4 py-2 text-sm font-bold gap-1.5 rounded-xl'
       : 'px-5 py-3 text-base font-bold gap-2 rounded-xl';
 
+  const iconSize =
+    size === 'lg' ? 'w-6 h-6' : size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
+
+  const isActive = status !== 'idle';
+
   return (
     <button
       type="button"
       onClick={handleClick}
       aria-label={`Listen: ${text}`}
       className={`inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-        speaking
+        isActive
           ? 'bg-sky-700 text-white shadow-md scale-[1.02]'
           : 'bg-sky-600 hover:bg-sky-700 text-white shadow-sm'
       } ${sizeStyles} ${className}`}
     >
-      <Volume2
-        className={`${size === 'lg' ? 'w-6 h-6' : size === 'sm' ? 'w-4 h-4' : 'w-5 h-5'} ${
-          speaking ? 'animate-bounce' : ''
-        }`}
-      />
-      <span>{speaking ? 'Speaking...' : `${label} 🔊`}</span>
+      {status === 'loading' ? (
+        <Loader2 className={`${iconSize} animate-spin`} />
+      ) : (
+        <Volume2
+          className={`${iconSize} ${status === 'speaking' ? 'animate-bounce' : ''}`}
+        />
+      )}
+      <span>
+        {status === 'loading'
+          ? 'Loading...'
+          : status === 'speaking'
+          ? 'Speaking...'
+          : `${label} 🔊`}
+      </span>
     </button>
   );
 };
